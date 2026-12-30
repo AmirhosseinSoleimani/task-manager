@@ -7,11 +7,23 @@ type Task struct {
 	Done  bool
 }
 
-func main() {
+func addTask(tasks []Task, title string) []Task {
 	task := Task{
-		Title: "Golang",
+		Title: title,
 		Done:  false,
 	}
 
-	fmt.Println(task)
+	return append(tasks, task)
+}
+
+func main() {
+
+	var tasks []Task
+
+	tasks = addTask(tasks, "Learn Golang")
+	tasks = addTask(tasks, "Learn Docker")
+	tasks = addTask(tasks, "Learn Git")
+
+	fmt.Println(tasks)
+	fmt.Println("Total tasks:", len(tasks))
 }
