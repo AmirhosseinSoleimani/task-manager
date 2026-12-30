@@ -2,6 +2,16 @@ package main
 
 import "fmt"
 
+type Task struct {
+	Title string
+	Done  bool
+}
+
 func main() {
-	fmt.Println("Task Manager API is starting...")
+	task := Task{
+		Title: "Golang",
+		Done:  false,
+	}
+
+	fmt.Println(task)
 }
