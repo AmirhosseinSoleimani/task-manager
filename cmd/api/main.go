@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 )
 
 type Task struct {
@@ -14,9 +15,9 @@ type Task struct {
 
 func listTasks(tasks []Task) {
 	fmt.Println("==== Task Manager ====")
+
 	if len(tasks) == 0 {
 		fmt.Println("No tasks found.")
-		return
 	}
 
 	for i, task := range tasks {
@@ -35,12 +36,7 @@ func listTasks(tasks []Task) {
 }
 
 func addTask(tasks []Task, title string) []Task {
-	task := Task{
-		Title: title,
-		Done:  false,
-	}
-
-	return append(tasks, task)
+	return append(tasks, Task{Title: title})
 }
 
 func completeTask(tasks []Task, number int) error {
@@ -50,51 +46,60 @@ func completeTask(tasks []Task, number int) error {
 	if number > len(tasks) {
 		return errors.New("task number out of range")
 	}
-	if tasks[number-1].Done {
-		return errors.New("task was done")
+
+	index := number - 1
+
+	if tasks[index].Done {
+		return errors.New("task is already completed")
 	}
 
-	tasks[number-1].Done = true
+	tasks[index].Done = true
 	return nil
-
 }
 
 func showMenu() {
 	fmt.Println("1. Add Task")
 	fmt.Println("2. Complete Task")
 	fmt.Println("3. Exit")
-
 	fmt.Println()
-	fmt.Println("Enter your choice: ")
+	fmt.Print("Enter your choice: ")
 }
 
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
-	var choice string
+
 	var tasks []Task
 
 	tasks = addTask(tasks, "Learn Golang")
 	tasks = addTask(tasks, "Learn Docker")
 	tasks = addTask(tasks, "Learn Git")
-	listTasks(tasks)
-	showMenu()
 
 	for {
+		listTasks(tasks)
+		showMenu()
 
 		if !scanner.Scan() {
 			break
 		}
-		choice = scanner.Text()
 
-		if choice == "1" {
+		choice := strings.TrimSpace(scanner.Text())
+
+		switch choice {
+		case "1":
 			fmt.Println("Add task selected")
-		} else if choice == "2" {
+		case "2":
 			fmt.Println("Complete task selected")
-		} else if choice == "3" {
+		case "3":
 			fmt.Println("Goodbye!")
-			break
-		} else {
+			return
+		default:
 			fmt.Println("Invalid choice")
+		}
+
+		fmt.Println()
+
+		if err := scanner.Err(); err != nil {
+			fmt.Fprintln(os.Stderr, "Error reading input:", err)
 		}
 	}
 }
