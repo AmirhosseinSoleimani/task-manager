@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -95,16 +96,30 @@ menuLoop:
 			if !scanner.Scan() {
 				break menuLoop
 			}
-			updateTask, err := addTask(tasks, scanner.Text())
+			updateTasks, err := addTask(tasks, scanner.Text())
 			if err != nil {
-				fmt.Println("Error: ", err)
+				fmt.Println("Error:", err)
 			} else {
-				tasks = updateTask
+				tasks = updateTasks
 				fmt.Println("Task added successfully!")
 			}
 
 		case "2":
-			fmt.Println("Complete task selected")
+			fmt.Print("Enter task number: ")
+			if !scanner.Scan() {
+				break menuLoop
+			}
+			number, err := strconv.Atoi(strings.TrimSpace(scanner.Text()))
+			if err != nil {
+				fmt.Println("Error: Invalid task number")
+				break
+			}
+			if err := completeTask(tasks, number); err != nil {
+				fmt.Println("Error:", err)
+				break
+			}
+			fmt.Println("Task Completed successfully!")
+
 		case "3":
 			fmt.Println("Goodbye!")
 			return
