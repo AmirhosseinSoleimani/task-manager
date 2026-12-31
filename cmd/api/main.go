@@ -62,10 +62,27 @@ func completeTask(tasks []Task, number int) error {
 	return nil
 }
 
+func deleteTask(tasks []Task, number int) ([]Task, error) {
+	if number <= 0 {
+		return tasks, errors.New("task number must be positive")
+	}
+	if number > len(tasks) {
+		return tasks, errors.New("task number out of range")
+	}
+	index := number - 1
+
+	updatedTasks := append(tasks[:index], tasks[index+1:]...)
+
+	tasks[len(tasks)-1] = Task{}
+
+	return updatedTasks, nil
+}
+
 func showMenu() {
 	fmt.Println("1. Add Task")
 	fmt.Println("2. Complete Task")
-	fmt.Println("3. Exit")
+	fmt.Println("3. Delete Task")
+	fmt.Println("4. Exit")
 	fmt.Println()
 	fmt.Print("Enter your choice: ")
 }
@@ -96,13 +113,14 @@ menuLoop:
 			if !scanner.Scan() {
 				break menuLoop
 			}
-			updateTasks, err := addTask(tasks, scanner.Text())
+			updatedTasks, err := addTask(tasks, scanner.Text())
 			if err != nil {
 				fmt.Println("Error:", err)
-			} else {
-				tasks = updateTasks
-				fmt.Println("Task added successfully!")
+				break
 			}
+
+			tasks = updatedTasks
+			fmt.Println("Task added successfully!")
 
 		case "2":
 			fmt.Print("Enter task number: ")
@@ -118,9 +136,29 @@ menuLoop:
 				fmt.Println("Error:", err)
 				break
 			}
-			fmt.Println("Task Completed successfully!")
+			fmt.Println("Task completed successfully!")
 
 		case "3":
+			fmt.Print("Enter task number: ")
+
+			if !scanner.Scan() {
+				break menuLoop
+			}
+
+			number, err := strconv.Atoi(strings.TrimSpace(scanner.Text()))
+			if err != nil {
+				fmt.Println("Error: Invalid task number")
+				break
+			}
+			updatedTasks, err := deleteTask(tasks, number)
+			if err != nil {
+				fmt.Println("Error:", err)
+				break
+			}
+			tasks = updatedTasks
+			fmt.Println("Task deleted successfully!")
+
+		case "4":
 			fmt.Println("Goodbye!")
 			return
 		default:
