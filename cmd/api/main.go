@@ -1,6 +1,11 @@
 package main
 
-import "fmt"
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"os"
+)
 
 type Task struct {
 	Title string
@@ -24,6 +29,9 @@ func listTasks(tasks []Task) {
 	}
 	fmt.Println()
 	fmt.Println("Total tasks:", len(tasks))
+	fmt.Println()
+	fmt.Println("==================================")
+	fmt.Println()
 }
 
 func addTask(tasks []Task, title string) []Task {
@@ -35,14 +43,58 @@ func addTask(tasks []Task, title string) []Task {
 	return append(tasks, task)
 }
 
-func main() {
+func completeTask(tasks []Task, number int) error {
+	if number <= 0 {
+		return errors.New("task number must be positive")
+	}
+	if number > len(tasks) {
+		return errors.New("task number out of range")
+	}
+	if tasks[number-1].Done {
+		return errors.New("task was done")
+	}
 
+	tasks[number-1].Done = true
+	return nil
+
+}
+
+func showMenu() {
+	fmt.Println("1. Add Task")
+	fmt.Println("2. Complete Task")
+	fmt.Println("3. Exit")
+
+	fmt.Println()
+	fmt.Println("Enter your choice: ")
+}
+
+func main() {
+	scanner := bufio.NewScanner(os.Stdin)
+	var choice string
 	var tasks []Task
 
 	tasks = addTask(tasks, "Learn Golang")
 	tasks = addTask(tasks, "Learn Docker")
 	tasks = addTask(tasks, "Learn Git")
-
-	tasks[1].Done = true
 	listTasks(tasks)
+	showMenu()
+
+	for {
+
+		if !scanner.Scan() {
+			break
+		}
+		choice = scanner.Text()
+
+		if choice == "1" {
+			fmt.Println("Add task selected")
+		} else if choice == "2" {
+			fmt.Println("Complete task selected")
+		} else if choice == "3" {
+			fmt.Println("Goodbye!")
+			break
+		} else {
+			fmt.Println("Invalid choice")
+		}
+	}
 }
