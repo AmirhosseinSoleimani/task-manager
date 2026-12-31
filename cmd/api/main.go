@@ -35,8 +35,12 @@ func listTasks(tasks []Task) {
 	fmt.Println()
 }
 
-func addTask(tasks []Task, title string) []Task {
-	return append(tasks, Task{Title: title})
+func addTask(tasks []Task, title string) ([]Task, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return tasks, errors.New("task title cannot be empty")
+	}
+	return append(tasks, Task{Title: title}), nil
 }
 
 func completeTask(tasks []Task, number int) error {
@@ -68,12 +72,13 @@ func showMenu() {
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 
-	var tasks []Task
+	tasks := []Task{
+		{Title: "Learn Golang"},
+		{Title: "Learn Docker"},
+		{Title: "Learn Git"},
+	}
 
-	tasks = addTask(tasks, "Learn Golang")
-	tasks = addTask(tasks, "Learn Docker")
-	tasks = addTask(tasks, "Learn Git")
-
+menuLoop:
 	for {
 		listTasks(tasks)
 		showMenu()
@@ -86,7 +91,18 @@ func main() {
 
 		switch choice {
 		case "1":
-			fmt.Println("Add task selected")
+			fmt.Print("Enter task title: ")
+			if !scanner.Scan() {
+				break menuLoop
+			}
+			updateTask, err := addTask(tasks, scanner.Text())
+			if err != nil {
+				fmt.Println("Error: ", err)
+			} else {
+				tasks = updateTask
+				fmt.Println("Task added successfully!")
+			}
+
 		case "2":
 			fmt.Println("Complete task selected")
 		case "3":
@@ -98,8 +114,8 @@ func main() {
 
 		fmt.Println()
 
-		if err := scanner.Err(); err != nil {
-			fmt.Fprintln(os.Stderr, "Error reading input:", err)
-		}
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintln(os.Stderr, "Error reading input:", err)
 	}
 }
