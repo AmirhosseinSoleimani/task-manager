@@ -11,6 +11,7 @@ import (
 )
 
 var errInvalidTaskNumber = errors.New("invalid task number")
+var errEmptyTaskTitle = errors.New("task title cannot be empty")
 
 type Task struct {
 	Title string
@@ -39,10 +40,19 @@ func listTasks(tasks []Task) {
 	fmt.Println()
 }
 
-func addTask(tasks []Task, title string) ([]Task, error) {
+func validateTaskTitle(title string) (string, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
-		return tasks, errors.New("task title cannot be empty")
+		return "", errEmptyTaskTitle
+	}
+	return title, nil
+
+}
+
+func addTask(tasks []Task, title string) ([]Task, error) {
+	title, err := validateTaskTitle(title)
+	if err != nil {
+		return tasks, err
 	}
 	return append(tasks, Task{Title: title}), nil
 }
@@ -88,9 +98,9 @@ func editTask(tasks []Task, number int, title string) error {
 	if err != nil {
 		return err
 	}
-	title = strings.TrimSpace(title)
-	if title == "" {
-		return errors.New("task title cannot be empty")
+	title, err = validateTaskTitle(title)
+	if err != nil {
+		return err
 	}
 	tasks[index].Title = title
 	return nil
