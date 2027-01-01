@@ -83,6 +83,19 @@ func deleteTask(tasks []Task, number int) ([]Task, error) {
 	return updatedTasks, nil
 }
 
+func editTask(tasks []Task, number int, title string) error {
+	index, err := getTaskIndex(tasks, number)
+	if err != nil {
+		return err
+	}
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return errors.New("task title cannot be empty")
+	}
+	tasks[index].Title = title
+	return nil
+}
+
 func readTaskNumber(scanner *bufio.Scanner) (int, error) {
 	if !scanner.Scan() {
 		if err := scanner.Err(); err != nil {
@@ -102,7 +115,8 @@ func showMenu() {
 	fmt.Println("1. Add Task")
 	fmt.Println("2. Complete Task")
 	fmt.Println("3. Delete Task")
-	fmt.Println("4. Exit")
+	fmt.Println("4. Edit Task")
+	fmt.Println("5. Exit")
 	fmt.Println()
 	fmt.Print("Enter your choice: ")
 }
@@ -147,7 +161,7 @@ menuLoop:
 			number, err := readTaskNumber(scanner)
 			if err != nil {
 				if errors.Is(err, errInvalidTaskNumber) {
-					fmt.Println(errInvalidTaskNumber)
+					fmt.Println("Error:", err)
 					break
 				}
 				break menuLoop
@@ -163,7 +177,7 @@ menuLoop:
 			number, err := readTaskNumber(scanner)
 			if err != nil {
 				if errors.Is(err, errInvalidTaskNumber) {
-					fmt.Println(errInvalidTaskNumber)
+					fmt.Println("Error:", err)
 					break
 				}
 				break menuLoop
@@ -177,6 +191,26 @@ menuLoop:
 			fmt.Println("Task deleted successfully!")
 
 		case "4":
+			fmt.Print("Enter task number: ")
+			number, err := readTaskNumber(scanner)
+			if err != nil {
+				if errors.Is(err, errInvalidTaskNumber) {
+					fmt.Println("Error:", err)
+					break
+				}
+				break menuLoop
+			}
+			fmt.Print("Enter new task title: ")
+			if !scanner.Scan() {
+				break menuLoop
+			}
+			if err := editTask(tasks, number, scanner.Text()); err != nil {
+				fmt.Println("Error:", err)
+				break
+			}
+			fmt.Println("Task updated successfully!")
+
+		case "5":
 			fmt.Println("Goodbye!")
 			return
 		default:
